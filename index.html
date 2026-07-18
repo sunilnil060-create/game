@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hot Seat — Couple Dare Cards</title>
+<style>
+  :root{
+    --plum-950:#1c1220;
+    --plum-900:#2a1a2b;
+    --wine-700:#6e2a3d;
+    --wine-500:#9a3b52;
+    --rose-gold:#c9a26b;
+    --rose-gold-soft:#e3c893;
+    --blush:#f3ddd4;
+    --cream:#faf3ea;
+    --ink:#2a1a2b;
+    --font-display:'Cormorant Garamond', serif;
+    --font-body:'Poppins', sans-serif;
+    --header-h:0px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 20% 15%, rgba(154,59,82,0.35), transparent 55%),
+      radial-gradient(ellipse at 80% 85%, rgba(201,162,107,0.18), transparent 55%),
+      linear-gradient(160deg, var(--plum-950), var(--plum-900) 60%, #23151f 100%);
+    font-family:var(--font-body);
+    color:var(--cream);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    overflow-x:hidden;
+  }
+
+  .ambient{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .ambient span{
+    position:absolute; bottom:-10%; font-size:22px; opacity:0.12; color:var(--rose-gold);
+    animation:rise linear infinite;
+  }
+  @keyframes rise{ to{ transform:translateY(-120vh) rotate(20deg); opacity:0; } }
+
+  .stage{ position:relative; z-index:1; width:100%; max-width:480px; }
+
+  .panel{
+    background:linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+    border:1px solid rgba(201,162,107,0.25);
+    border-radius:22px;
+    padding:36px 30px;
+    backdrop-filter:blur(6px);
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.6);
+  }
+
+  .eyebrow{
+    font-family:var(--font-body);
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:var(--rose-gold-soft);
+    text-align:center;
+    margin:0 0 6px;
+  }
+
+  h1.title{
+    font-family:var(--font-display);
+    font-size:44px;
+    text-align:center;
+    margin:0 0 4px;
+    font-weight:600;
+    color:var(--cream);
+    letter-spacing:0.01em;
+  }
+  h1.title em{ font-style:italic; color:var(--rose-gold-soft); }
+
+  .sub{
+    text-align:center;
+    font-size:14px;
+    color:rgba(243,221,212,0.7);
+    margin:0 0 28px;
+    line-height:1.5;
+  }
+
+  .screen{ display:none; }
+  .screen.active{ display:block; animation:fadeIn .5s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  .field{ margin-bottom:16px; }
+  .field label{
+    display:block;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--rose-gold-soft);
+    margin-bottom:6px;
+  }
+  .field input[type="text"], .field textarea{
+    width:100%;
+    padding:13px 16px;
+    border-radius:12px;
+    border:1px solid rgba(201,162,107,0.35);
+    background:rgba(0,0,0,0.2);
+    color:var(--cream);
+    font-family:var(--font-body);
+    font-size:15px;
+    outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .field textarea{ resize:vertical; min-height:64px; }
+  .field input[type="text"]::placeholder, .field textarea::placeholder{ color:rgba(243,221,212,0.35); }
+  .field input[type="text"]:focus, .field textarea:focus{
+    border-color:var(--rose-gold);
+    box-shadow:0 0 0 3px rgba(201,162,107,0.15);
+  }
+
+  .mode-list{ display:flex; flex-direction:column; gap:12px; margin-bottom:8px; }
+  .mode-card{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px 18px;
+    border-radius:16px;
+    border:1px solid rgba(201,162,107,0.3);
+    background:rgba(0,0,0,0.18);
+    cursor:pointer;
+    text-align:left;
+    transition:all .2s;
+  }
+  .mode-card:hover{ border-color:var(--rose-gold); background:rgba(201,162,107,0.08); }
+  .mode-card .emoji{ font-size:28px; }
+  .mode-card .txt strong{
+    display:block;
+    font-family:var(--font-display);
+    font-size:19px;
+    color:var(--rose-gold-soft);
+    font-weight:600;
+  }
+  .mode-card .txt span{
+    display:block;
+    font-size:12.5px;
+    color:rgba(243,221,212,0.6);
+    margin-top:2px;
+  }
+
+  .btn-primary{
+    width:100%;
+    padding:16px;
+    border:none;
+    border-radius:14px;
+    background:linear-gradient(135deg, var(--rose-gold), #a9814f);
+    color:#241521;
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:0.03em;
+    cursor:pointer;
+    transition:transform .15s, box-shadow .15s;
+    box-shadow:0 12px 24px -10px rgba(201,162,107,0.6);
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 16px 28px -10px rgba(201,162,107,0.7); }
+  .btn-primary:active{ transform:translateY(0); }
+  .btn-primary:disabled{ opacity:0.4; cursor:not-allowed; transform:none; }
+
+  .btn-ghost{
+    width:100%;
+    padding:14px;
+    margin-top:10px;
+    border:1px solid rgba(201,162,107,0.35);
+    border-radius:14px;
+    background:transparent;
+    color:var(--rose-gold-soft);
+    font-family:var(--font-body);
+    font-size:13.5px;
+    cursor:pointer;
+    transition:background .2s;
+  }
+  .btn-ghost:hover{ background:rgba(201,162,107,0.08); }
+
+  .turn-banner{ text-align:center; margin-bottom:22px; }
+  .turn-banner .label{
+    font-size:11px;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:rgba(243,221,212,0.55);
+    margin-bottom:6px;
+  }
+  .turn-banner .name{
+    font-family:var(--font-display);
+    font-size:30px;
+    color:var(--rose-gold-soft);
+    font-weight:600;
+  }
+  .turn-banner .name .icon{ margin-right:6px; }
+
+  .deck-count{
+    text-align:center;
+    font-size:12px;
+    color:rgba(243,221,212,0.45);
+    margin-bottom:20px;
+    letter-spacing:0.04em;
+  }
+
+  .card-wrap{
+    position:relative;
+    width:100%;
+    max-width:320px;
+    height:420px;
+    margin:0 auto 26px;
+    perspective:1600px;
+  }
+  .stack-deco{
+    position:absolute;
+    inset:0;
+    border-radius:22px;
+    background:linear-gradient(160deg, var(--wine-700), var(--plum-900));
+    border:1px solid rgba(201,162,107,0.3);
+  }
+  .stack-deco.d1{ transform:translate(8px,10px) rotate(2.5deg); opacity:0.55; }
+  .stack-deco.d2{ transform:translate(-7px,16px) rotate(-3deg); opacity:0.4; }
+
+  .card{
+    position:absolute;
+    inset:0;
+    border-radius:22px;
+    cursor:pointer;
+    transform-style:preserve-3d;
+    transition:transform .7s cubic-bezier(.2,.8,.25,1);
+  }
+  .card.flipped{ transform:rotateY(180deg); }
+
+  .face{
+    position:absolute;
+    inset:0;
+    border-radius:22px;
+    backface-visibility:hidden;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+    text-align:center;
+  }
+
+  .face-back{
+    background:
+      radial-gradient(circle at 50% 30%, rgba(201,162,107,0.25), transparent 60%),
+      linear-gradient(155deg, var(--wine-700), var(--plum-950) 75%);
+    border:1px solid rgba(201,162,107,0.4);
+    box-shadow:0 25px 45px -15px rgba(0,0,0,0.55);
+  }
+  .face-back .monogram{
+    font-family:var(--font-display);
+    font-size:64px;
+    color:var(--rose-gold-soft);
+    font-style:italic;
+    line-height:1;
+  }
+  .face-back .hint{
+    margin-top:14px;
+    font-size:12px;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:rgba(243,221,212,0.55);
+  }
+  .face-back .frame{
+    position:absolute; inset:14px;
+    border:1px solid rgba(201,162,107,0.35);
+    border-radius:16px;
+    pointer-events:none;
+  }
+
+  .face-front{
+    background:linear-gradient(165deg, var(--cream), #f1e4d3);
+    color:var(--ink);
+    transform:rotateY(180deg);
+    box-shadow:0 25px 45px -15px rgba(0,0,0,0.55);
+    border:1px solid rgba(201,162,107,0.5);
+    justify-content:flex-start;
+    padding-top:34px;
+  }
+  .sticker{
+    font-size:54px;
+    line-height:1;
+    margin-bottom:14px;
+    filter:drop-shadow(0 6px 10px rgba(110,42,61,0.25));
+  }
+  .tag{
+    display:inline-block;
+    font-size:10.5px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--wine-700);
+    background:rgba(154,59,82,0.1);
+    padding:4px 12px;
+    border-radius:999px;
+    margin-bottom:16px;
+    font-weight:600;
+  }
+  .dare-text{
+    font-family:var(--font-display);
+    font-size:24px;
+    line-height:1.35;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .card-index{
+    position:absolute;
+    bottom:16px;
+    right:20px;
+    font-size:11px;
+    color:rgba(42,26,43,0.35);
+    letter-spacing:0.05em;
+  }
+
+  .actions{ display:flex; gap:10px; }
+  .actions button{ flex:1; }
+
+  .btn-secondary{
+    padding:14px;
+    border-radius:14px;
+    border:1px solid rgba(201,162,107,0.35);
+    background:rgba(0,0,0,0.2);
+    color:var(--rose-gold-soft);
+    font-family:var(--font-body);
+    font-size:13.5px;
+    cursor:pointer;
+    transition:background .2s, transform .15s;
+  }
+  .btn-secondary:hover{ background:rgba(201,162,107,0.1); }
+  .btn-secondary:disabled{ opacity:0.35; cursor:not-allowed; }
+
+  .burst{ position:absolute; inset:0; pointer-events:none; overflow:visible; }
+  .burst span{
+    position:absolute;
+    top:50%; left:50%;
+    font-size:16px;
+    opacity:0;
+    animation:pop 900ms ease-out forwards;
+  }
+  @keyframes pop{
+    0%{ opacity:0; transform:translate(-50%,-50%) scale(0.3); }
+    30%{ opacity:1; }
+    100%{ opacity:0; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot)); }
+  }
+
+  .empty-icon{ font-size:56px; text-align:center; margin-bottom:14px; }
+
+  footer.note{
+    text-align:center;
+    font-size:11px;
+    color:rgba(243,221,212,0.35);
+    margin-top:18px;
+    letter-spacing:0.03em;
+  }
+
+  /* ---------- Questions mode ---------- */
+  .q-text{
+    font-family:var(--font-display);
+    font-size:22px;
+    font-weight:600;
+    line-height:1.35;
+    color:var(--rose-gold-soft);
+    text-align:center;
+    margin:0 0 24px;
+  }
+  .answer-block{
+    border:1px solid rgba(201,162,107,0.3);
+    border-radius:16px;
+    padding:16px;
+    margin-bottom:14px;
+    background:rgba(0,0,0,0.15);
+  }
+  .answer-block .who{
+    font-size:11px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--rose-gold-soft);
+    margin-bottom:10px;
+  }
+  .reveal-note{
+    text-align:center;
+    font-size:12px;
+    color:rgba(243,221,212,0.5);
+    margin:4px 0 18px;
+  }
+  .reveal-answers{ display:none; }
+  .reveal-answers.show{ display:block; }
+  .reveal-answers .answer-block{
+    background:linear-gradient(165deg, var(--cream), #f1e4d3);
+    color:var(--ink);
+  }
+  .reveal-answers .who{ color:var(--wine-700); }
+  .reveal-answers .ans{ font-size:15px; line-height:1.5; margin-bottom:6px; }
+  .reveal-answers .why{ font-size:13px; color:rgba(42,26,43,0.65); font-style:italic; }
+
+  @media (max-width:380px){
+    .card-wrap{ height:380px; }
+    h1.title{ font-size:36px; }
+    .dare-text{ font-size:21px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient" id="ambient"></div>
+
+<div class="stage">
+
+  <!-- ================= WELCOME SCREEN ================= -->
+  <div class="screen active" id="screen-welcome">
+    <div class="panel" style="text-align:center;">
+      <img id="welcome-photo" src="" alt="Our photo"
+           style="width:100%;max-height:220px;object-fit:cover;border-radius:16px;margin-bottom:22px;display:none;border:1px solid rgba(201,162,107,0.35);">
+      <p class="eyebrow">A game for two</p>
+      <h1 class="title">Welcome <em>Babe</em></h1>
+      <p class="sub">You're about to play our little game. Just the two of us, no rush. 💕</p>
+      <button class="btn-primary" id="welcome-next-btn">Next</button>
+    </div>
+  </div>
+
+  <!-- ================= PROMISE SCREEN ================= -->
+  <div class="screen" id="screen-promise">
+    <div class="panel" style="text-align:center;">
+      <p class="eyebrow">Before we start</p>
+      <h1 class="title" style="font-size:34px;">The <em>Promise</em></h1>
+      <p class="sub">Whatever card you draw, you promise to do it. No skipping, no backing out. Both of you have to agree.</p>
+      <label style="display:flex;align-items:center;gap:10px;justify-content:center;margin:22px 0;font-size:14px;color:var(--cream);cursor:pointer;">
+        <input type="checkbox" id="agree-check" style="width:18px;height:18px;accent-color:var(--rose-gold);">
+        We both agree to this promise
+      </label>
+      <button class="btn-primary" id="promise-next-btn" disabled>I agree, continue</button>
+    </div>
+  </div>
+
+  <!-- ================= READY / SETUP SCREEN ================= -->
+  <div class="screen" id="screen-setup">
+    <div class="panel">
+      <p class="eyebrow">Almost there</p>
+      <h1 class="title">Hot <em>Seat</em></h1>
+      <p class="sub">Take turns. Pick a card. Do what it says. Every card only comes up once. 🔥</p>
+
+      <div class="field">
+        <label for="p1">Player one</label>
+        <input type="text" id="p1" placeholder="e.g. You" maxlength="18">
+      </div>
+      <div class="field">
+        <label for="p2">Player two</label>
+        <input type="text" id="p2" placeholder="e.g. Them" maxlength="18">
+      </div>
+
+      <button class="btn-primary" id="start-btn">Are you ready?</button>
+    </div>
+  </div>
+
+  <!-- ================= MODE SELECT SCREEN ================= -->
+  <div class="screen" id="screen-mode">
+    <div class="panel">
+      <p class="eyebrow">Pick a deck</p>
+      <h1 class="title" style="font-size:34px;">Choose <em>Your Game</em></h1>
+      <p class="sub">You can play more than one — just come back here after.</p>
+
+      <div class="mode-list">
+        <button class="mode-card" data-mode="icebreaker">
+          <span class="emoji">🌙</span>
+          <span class="txt"><strong>Icebreaker</strong><span>Sweet, playful, low-key dares</span></span>
+        </button>
+        <button class="mode-card" data-mode="spicy">
+          <span class="emoji">🔥</span>
+          <span class="txt"><strong>Spicy</strong><span>Turn up the heat</span></span>
+        </button>
+        <button class="mode-card" data-mode="questions">
+          <span class="emoji">💭</span>
+          <span class="txt"><strong>Fun</strong><span>Both answer, then say why</span></span>
+        </button>
+      </div>
+
+      <button class="btn-ghost" id="mode-back-btn">← Back to names</button>
+    </div>
+  </div>
+
+  <!-- ================= GAME SCREEN (dares) ================= -->
+  <div class="screen" id="screen-game">
+    <div class="turn-banner">
+      <div class="label">It's your turn,</div>
+      <div class="name"><span class="icon">💗</span><span id="current-player">Player</span></div>
+    </div>
+    <div class="deck-count" id="deck-count">50 cards left in the deck</div>
+
+    <div class="card-wrap" id="card-wrap">
+      <div class="stack-deco d2"></div>
+      <div class="stack-deco d1"></div>
+      <div class="card" id="card">
+        <div class="face face-back">
+          <div class="frame"></div>
+          <div class="monogram">&amp;</div>
+          <div class="hint">Tap to reveal</div>
+        </div>
+        <div class="face face-front">
+          <div class="sticker" id="sticker">💋</div>
+          <div class="tag" id="tag">Sweet</div>
+          <div class="dare-text" id="dare-text">Dare goes here</div>
+          <div class="card-index" id="card-index">1 / 50</div>
+        </div>
+        <div class="burst" id="burst"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-secondary" id="reshuffle-btn">🔀 Reshuffle</button>
+      <button class="btn-secondary" id="next-btn" disabled>Done — next turn →</button>
+    </div>
+    <footer class="note">You promised — every card gets done. Each one only shows up once.</footer>
+    <button class="btn-ghost" id="game-mode-back-btn">← Choose a different deck</button>
+  </div>
+
+  <!-- ================= QUESTIONS SCREEN ================= -->
+  <div class="screen" id="screen-questions">
+    <div class="turn-banner">
+      <div class="label">Question</div>
+      <div class="name" id="q-index-label">1 / 10</div>
+    </div>
+
+    <div class="panel">
+      <p class="q-text" id="q-text">Question goes here</p>
+
+      <button class="btn-primary" id="q-next-btn">Next Question →</button>
+    </div>
+    <button class="btn-ghost" id="q-mode-back-btn">← Choose a different deck</button>
+  </div>
+
+  <!-- ================= GAME OVER SCREEN ================= -->
+  <div class="screen" id="screen-empty">
+    <div class="panel" style="text-align:center;">
+      <div class="empty-icon">🥂</div>
+      <h1 class="title" style="font-size:34px;">Game <em>Over</em></h1>
+      <p class="sub">That's every card, done. Now it's your wish — do anything you like. 💫</p>
+      <button class="btn-primary" id="play-again-btn">Play again</button>
+      <button class="btn-ghost" id="new-setup-btn">Change names</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+
+  /* ---------------- Dare content, split into two decks ---------------- */
+  const DARES = {
+    icebreaker: [
+      ["🔥","Kiss my neck 3 times, slow."],
+      ["👄","Bite my lip, soft, while we kiss."],
+      ["💋","Kiss me like it's our first time. No rush."],
+      ["🍯","Sing me a Song"],
+      ["🔒","I will lead the next 2 cards. you just follow."],
+      ["🌙","Tell me the thing you like most about tonight."],
+      ["🖤","Give me a slow massage, shoulders to lower back."],
+      ["🍷","Take a sip of a drink, pass it to me mouth to mouth."],
+      ["💃","For one minute, be my slave."],
+      ["🎭","Close your eyes and I will let you touch my body to guess."],
+      ["👅","Trace a heart on my skin with one finger."],
+      ["🫦","Tell me one thing you want me to do to you."],
+      ["🕯️","Turn off the lights. Talk close to me, one minute."],
+      ["🎯","Give me a hickey somewhere it won't show tomorrow."],
+      ["🖐️","Trace one finger slowly down my back."],
+      ["🔥","Look in my eyes for 20 seconds, no talking, then kiss me."],
+      ["😏","Tell me something you've been too shy to say."],
+      ["💫","Kiss from my neck down to my collarbone."],
+      ["🪩","Sit on my lap for 20 seconds. Just look at me."],
+      ["🔥","Kiss my ear, then whisper what you want next."],
+      ["😘","Kiss me somewhere I don't expect."],
+      ["🖤","Trace one finger down my chest, slow, no words."],
+      ["💦","Kiss my neck, then my shoulder, then back to my lips."],
+      ["🎲","Pick a number 1-10. That's how many kisses I get."],
+      ["🌡️","Hold me close for one minute. No talking, just breathe."],
+      ["😏","Lucky This Time — no dare, just a hug."],
+      ["💫","Skip — but you owe one later."],
+      ["🪩","Next time — pass this one."],
+      ["🎁","Blank — free pass."]
+    ],
+    spicy: [
+      ["🎯","kiss my parts anywhere i want you to do it ."],
+      ["🖐️","Be naked and show me your full body."],
+      ["🔥","Show me your Favorite position that you hav to apply me."],
+      ["😏","Play with your own private parts."],
+      ["💫","Play with best parts you like on my body."],
+      ["🪩","lick my private part."],
+      ["🎁","Dance infront of me naked."],
+      ["🔥","Lick My body where i will tell you."],
+      ["😘","Make me Honey."],
+      ["😈","Take off one piece of my clothes. You pick."],
+      ["🎁","Undress me slowly. Lights low. No rush."],
+      ["🕶️","Blindfold me for this round."],
+      ["😏","Lucky This Time"],
+      ["💫","Skipe"],
+      ["🪩","Next time"],
+      ["🎁","Blank"],
+       ["💫","Skipe"],
+      ["🪩","Next time"],
+      ["🎁","Blank"],
+    ]
+  };
+
+  const QUESTIONS = [
+  "If I were a vegetable, which one would I be — and why?",
+  "If I were a fruit, which one would I be — and why?",
+  "If our relationship were a season, which one would it be — and why?",
+  "If we were a type of weather together, what would we be — and why?",
+  "If I were a drink, what would I be — and why?",
+  "What animal do you think best represents me — and why?",
+  "What animal do you think best represents us as a couple — and why?",
+  "If our relationship were a color, what would it be — and why?",
+  "If our love story were a song, what song fits — and why?",
+  "If I were a dessert, what would I be — and why?",
+  "If our relationship were a movie genre, what would it be — and why?",
+  "If I were a spice, what would I be — and why?",
+  "If our home were a room, which room best fits our relationship — and why?",
+  "If I were a type of flower, what would I be — and why?",
+  "What's a superpower you think I secretly already have — and why?",
+  "If we were a type of cuisine, what would we be — and why?",
+  "What's one word you'd use to describe how I make you feel — and why that word?",
+  "If our relationship were a place (a city, beach, forest, etc.), where would it be — and why?",
+  "What's a small thing I do that feels like 'us' to you — and why does it stand out?",
+  "If you had to describe our relationship as weather right now, what would it be — and why?"
+];
+  
+
+  const levelLabel = { icebreaker:"Icebreaker", spicy:"Spicy" };
+
+  /* ---------------- State ---------------- */
+  let deck = [];
+  let players = ["Player 1","Player 2"];
+  let turn = 0;
+  let totalCount = 0;
+  let currentMode = "icebreaker";
+  let qDeck = [];
+  let qIndex = 0;
+
+  const screens = {
+    welcome: document.getElementById('screen-welcome'),
+    promise: document.getElementById('screen-promise'),
+    setup: document.getElementById('screen-setup'),
+    mode: document.getElementById('screen-mode'),
+    game: document.getElementById('screen-game'),
+    questions: document.getElementById('screen-questions'),
+    empty: document.getElementById('screen-empty')
+  };
+
+  function showScreen(name){
+    Object.values(screens).forEach(s => s.classList.remove('active'));
+    screens[name].classList.add('active');
+  }
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildDeck(level){
+    let pool = DARES[level].slice();
+    return shuffle(pool).map(([sticker, text]) => ({ sticker, text, level }));
+  }
+
+  /* ---------------- Welcome / promise / setup wiring ---------------- */
+  document.getElementById('welcome-next-btn').addEventListener('click', () => {
+    showScreen('promise');
+  });
+
+  const agreeCheck = document.getElementById('agree-check');
+  const promiseNextBtn = document.getElementById('promise-next-btn');
+  agreeCheck.addEventListener('change', () => {
+    promiseNextBtn.disabled = !agreeCheck.checked;
+  });
+  promiseNextBtn.addEventListener('click', () => {
+    showScreen('setup');
+  });
+
+  document.getElementById('start-btn').addEventListener('click', () => {
+    const p1 = document.getElementById('p1').value.trim();
+    const p2 = document.getElementById('p2').value.trim();
+    players = [p1 || "Player 1", p2 || "Player 2"];
+    showScreen('mode');
+  });
+
+  document.getElementById('mode-back-btn').addEventListener('click', () => {
+    showScreen('setup');
+  });
+  document.getElementById('game-mode-back-btn').addEventListener('click', () => {
+    showScreen('mode');
+  });
+  document.getElementById('q-mode-back-btn').addEventListener('click', () => {
+    showScreen('mode');
+  });
+
+  document.getElementById('new-setup-btn').addEventListener('click', () => {
+    showScreen('setup');
+  });
+  document.getElementById('play-again-btn').addEventListener('click', () => {
+    showScreen('mode');
+  });
+
+  /* ---------------- Mode select wiring ---------------- */
+  document.querySelectorAll('.mode-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-mode');
+      if(mode === 'questions'){
+        startQuestions();
+      } else {
+        currentMode = mode;
+        startDareGame();
+      }
+    });
+  });
+
+  /* ---------------- Dare game wiring ---------------- */
+  const cardEl = document.getElementById('card');
+  const nextBtn = document.getElementById('next-btn');
+  const reshuffleBtn = document.getElementById('reshuffle-btn');
+
+  function startDareGame(){
+    deck = buildDeck(currentMode);
+    totalCount = deck.length;
+    turn = 0;
+    showScreen('game');
+    resetCardFace();
+    updateTurnBanner();
+    updateDeckCount();
+  }
+
+  function updateTurnBanner(){
+    document.getElementById('current-player').textContent = players[turn % 2];
+  }
+
+  function updateDeckCount(){
+    document.getElementById('deck-count').textContent =
+      deck.length + (deck.length === 1 ? " card left in the deck" : " cards left in the deck");
+  }
+
+  function resetCardFace(){
+    cardEl.classList.remove('flipped');
+    nextBtn.disabled = true;
+  }
+
+  function drawCard(){
+    if(deck.length === 0) return;
+    const card = deck[deck.length - 1];
+    document.getElementById('sticker').textContent = card.sticker;
+    document.getElementById('tag').textContent = levelLabel[card.level];
+    document.getElementById('dare-text').textContent = card.text;
+    document.getElementById('card-index').textContent = (totalCount - deck.length + 1) + " / " + totalCount;
+  }
+
+  cardEl.addEventListener('click', () => {
+    if(cardEl.classList.contains('flipped')) return;
+    if(deck.length === 0) return;
+    drawCard();
+    cardEl.classList.add('flipped');
+    nextBtn.disabled = false;
+    fireBurst();
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if(deck.length > 0) deck.pop();
+    updateDeckCount();
+    if(deck.length === 0){
+      setTimeout(() => showScreen('empty'), 250);
+      return;
+    }
+    turn++;
+    updateTurnBanner();
+    resetCardFace();
+  });
+
+  reshuffleBtn.addEventListener('click', () => {
+    if(!confirm("Reshuffle the current deck? You'll keep the same players and mood.")) return;
+    startDareGame();
+  });
+
+  function fireBurst(){
+    const burst = document.getElementById('burst');
+    burst.innerHTML = '';
+    const icons = ['💗','✨','💫','🌹'];
+    for(let i = 0; i < 10; i++){
+      const s = document.createElement('span');
+      s.textContent = icons[Math.floor(Math.random() * icons.length)];
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 60 + Math.random() * 60;
+      s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      s.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+      s.style.setProperty('--rot', (Math.random() * 60 - 30) + 'deg');
+      s.style.animationDelay = (Math.random() * 120) + 'ms';
+      burst.appendChild(s);
+    }
+  }
+
+  /* ---------------- Questions mode wiring ---------------- */
+  const qTextEl = document.getElementById('q-text');
+  const qIndexLabel = document.getElementById('q-index-label');
+  const qAnswer1 = document.getElementById('q-answer-1');
+  const qAnswer2 = document.getElementById('q-answer-2');
+  const qReveal = document.getElementById('q-reveal');
+  const qRevealBtn = document.getElementById('q-reveal-btn');
+  const qNextBtn = document.getElementById('q-next-btn');
+
+  function startQuestions(){
+    qDeck = shuffle(QUESTIONS);
+    qIndex = 0;
+    
+    showScreen('questions');
+    loadQuestion();
+  }
+
+ function loadQuestion(){
+    qTextEl.textContent = qDeck[qIndex];
+    qIndexLabel.textContent = (qIndex + 1) + " / " + qDeck.length;
+}
+
+  
+  qNextBtn.addEventListener('click', () => {
+    qIndex++;
+    if(qIndex >= qDeck.length){
+      showScreen('empty');
+      return;
+    }
+    loadQuestion();
+  });
+
+  /* ---------------- Ambient floating hearts ---------------- */
+  const ambient = document.getElementById('ambient');
+  const ambientIcons = ['♡','✦','♡'];
+  for(let i = 0; i < 14; i++){
+    const s = document.createElement('span');
+    s.textContent = ambientIcons[i % ambientIcons.length];
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDuration = (14 + Math.random() * 12) + 's';
+    s.style.animationDelay = (Math.random() * 14) + 's';
+    s.style.fontSize = (14 + Math.random() * 16) + 'px';
+    ambient.appendChild(s);
+  }
+
+})();
+</script>
+</body>
+</html>
